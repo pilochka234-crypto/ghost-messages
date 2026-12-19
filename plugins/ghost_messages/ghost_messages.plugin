@@ -18,11 +18,28 @@ class GhostMessagesPlugin(BasePlugin):
         self.add_hook("TL_updateNewChannelMessage")
         self.add_hook("TL_updateDeleteMessages")
         self.add_hook("TL_updateDeleteChannelMessages")
-        self.logger.info("Ghost Messages loaded")
+
+        self.logger.info("Ghost Messages diagnostic started")
 
     def on_update_hook(self, update_name, account, update):
-        self.logger.info(
-            f"Ghost Messages event: {update_name}"
-        )
+        try:
+            self.logger.info(
+                f"Ghost Messages event: {update_name}"
+            )
+            self.logger.dump(update)
+        except Exception:
+            self.logger.exception("Ghost Messages diagnostic error")
+
         return HookResult()
 
+    def on_updates_hook(self, container_name, account, updates):
+        try:
+            self.logger.info(
+                f"Ghost Messages container: {container_name}"
+            )
+            self.logger.dump(updates)
+        except Exception:
+            self.logger.exception("Ghost Messages container error")
+
+        return HookResult()
+        
