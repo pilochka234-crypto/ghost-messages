@@ -1,4 +1,3 @@
-
 {
   "schema": 1,
   "name": "Ghost Messages",
@@ -9,10 +8,10 @@
     {
       "id": "ghost_messages",
       "name": "Ghost Messages",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "file": "plugins/ghost_messages/ghost_messages.plugin",
-      "sha256": "ee96691b3d807953f21c8be5997cf4318172ba2a39d3351c1c4965b700c19cfd",
-      "size": 1349
+      "sha256": "6b0f3b18861874f1d00fd157f168000cde6ea47830a28a67effe3ea96eb7c60f",
+      "size": 2173
     }
   ]
 }
