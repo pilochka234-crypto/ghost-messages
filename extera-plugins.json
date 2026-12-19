@@ -11,9 +11,8 @@
       "name": "Ghost Messages",
       "version": "0.1.0",
       "file": "plugins/ghost_messages/ghost_messages.plugin",
-      "sha256": "a3e751fd3c013a7ce16caf141daef399224199d890beacdd65dede61a218e0a8",
-      "size": 824
+      "sha256": "ee96691b3d807953f21c8be5997cf4318172ba2a39d3351c1c4965b700c19cfd",
+      "size": 1349
     }
   ]
 }
-
