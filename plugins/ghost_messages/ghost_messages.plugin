@@ -1,45 +1,55 @@
+from typing import Any, List
 
 from base_plugin import BasePlugin, HookResult
+from ui.settings import Header, Text
 
 __id__ = "ghost_messages"
 __name__ = "Ghost Messages"
 __description__ = "История удалённых сообщений"
 __author__ = "Ghost Messages"
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.3"
 __category__ = ["chats", "privacy"]
 
 
+EVENTS = [
+    "TL_updateNewMessage",
+    "TL_updateNewChannelMessage",
+    "TL_updateDeleteMessages",
+    "TL_updateDeleteChannelMessages",
+]
+
+
 class GhostMessagesPlugin(BasePlugin):
 
     def on_plugin_load(self):
-        self.add_hook("TL_updateNewMessage")
-        self.add_hook("TL_updateNewChannelMessage")
-        self.add_hook("TL_updateDeleteMessages")
-        self.add_hook("TL_updateDeleteChannelMessages")
+        for event_name in EVENTS:
+            self.add_hook(event_name)
 
         self.logger.info("Ghost Messages diagnostic started")
 
-    def on_update_hook(self, update_name, account, update):
-        try:
-            self.logger.info(
-                f"Ghost Messages event: {update_name}"
-            )
-            self.logger.dump(update)
-        except Exception:
-            self.logger.exception("Ghost Messages diagnostic error")
+    def on_update_hook(self, update_name: str, account: int, update: Any) -> HookResult:
+        if update_name in EVENTS:
+            key = "count_" + update_name
+            count = self.get_setting(key, 0) + 1
+            self.set_setting(key, count)
+            self.logger.info(f"Ghost Messages received {update_name}: {count}")
 
         return HookResult()
 
-    def on_updates_hook(self, container_name, account, updates):
-        try:
-            self.logger.info(
-                f"Ghost Messages container: {container_name}"
-            )
-            self.logger.dump(updates)
-        except Exception:
-            self.logger.exception("Ghost Messages container error")
-
+    def on_updates_hook(self, container_name: str, account: int, updates: Any) -> HookResult:
+        self.logger.info(f"Ghost Messages received update container: {container_name}")
         return HookResult()
-        
+
+    def create_settings(self) -> List[Any]:
+        return [
+            Header(text="Ghost Messages — диагностика"),
+            Text(text="Плагин загружен. Счётчики ниже показывают перехваченные события."),
+            Header(text="Входящие сообщения"),
+            Text(text=f"Личные чаты и группы: {self.get_setting('count_TL_updateNewMessage', 0)}"),
+            Text(text=f"Каналы: {self.get_setting('count_TL_updateNewChannelMessage', 0)}"),
+            Header(text="Удаление сообщений"),
+            Text(text=f"Личные чаты и группы: {self.get_setting('count_TL_updateDeleteMessages', 0)}"),
+            Text(text=f"Каналы: {self.get_setting('count_TL_updateDeleteChannelMessages', 0)}"),
+        ]
